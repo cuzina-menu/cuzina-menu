@@ -1,0 +1,20 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><link rel="icon" href="images/logo-red.png"><title>منيو Cuzina</title></head><body>
+<header><img src="images/logo-white.png" alt="Cuzina"></header><div class="check"></div>
+<nav></nav><main>جاري تحميل المنيو…</main><footer></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="data.js"></script>
+<script>
+(async()=>{
+  let items=SEED, info=INFO;
+  if(db){
+    const r=await db.from("items").select("*").eq("hidden",false).order("sort").order("id");
+    if(r.error){document.querySelector("main").textContent="تعذر تحميل المنيو، حدّث الصفحة.";return;}
+    items=r.data;
+    info=(await db.from("info").select("*").maybeSingle()).data||INFO;
+  }
+  const groups=[...new Set(items.map(x=>x.section))];
+  document.querySelector("nav").innerHTML=groups.map((g,i)=>`<a href="#s${i}">${esc(g)}</a>`).join("");
+  const price=(v,label)=>`<span class="price">${label?`<small>${label}</small>`:""}${esc(v)}</span>`;
+  document.querySelector("main").innerHTML=groups.map((g,i)=>`<section id="s${i}"><h2>${esc(g)}</h2>${items.filter(x=>x.section===g).map(x=>`<article>${x.image?`<img src="${esc(x.image)}" alt="" loading="lazy">`:""}<div><h3>${esc(x.name)}</h3><p>${esc(x.description)}</p></div>${x.price2?price(x.price,"سنجل")+price(x.price2,"دبل"):price(x.price)}</article>`).join("")}</section>`).join("");
+  document.querySelector("footer").innerHTML=`<p>${esc(info.address)}</p><p><a href="tel:${esc(info.phone)}">${esc(info.phone)}</a></p>${/^https:/.test(info.facebook)?`<a href="${esc(info.facebook)}">صفحتنا على فيسبوك</a>`:""}`;
+})();
+</script></body></html>
